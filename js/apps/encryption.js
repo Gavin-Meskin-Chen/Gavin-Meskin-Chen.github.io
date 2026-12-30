@@ -92,53 +92,53 @@ function transcode() {
         default: __pad = CryptoJS.pad.Pkcs7;
     }
     switch (_type.value) {
-        case "MD5": 
+        case "MD5":
             a = CryptoJS.MD5(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "SHA1": 
+        case "SHA1":
             a = CryptoJS.SHA1(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "SHA3": 
+        case "SHA3":
             a = CryptoJS.SHA3(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "SHA224": 
+        case "SHA224":
             a = CryptoJS.SHA224(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "SHA256": 
+        case "SHA256":
             a = CryptoJS.SHA256(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "SHA384": 
+        case "SHA384":
             a = CryptoJS.SHA384(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "SHA512": 
+        case "SHA512":
             a = CryptoJS.SHA512(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "RIPEMD160": 
+        case "RIPEMD160":
             a = CryptoJS.RIPEMD160(textIn.value);
             b = _code.value == 'Hex' ? a.toString() : CryptoJS.enc.Base64.stringify(a);
             textOut.value = _case.value == 'Lower' ? b : b.toUpperCase();
             break;
-        case "AESEncode": 
+        case "AESEncode":
             __text = CryptoJS.enc.Utf8.parse(textIn.value);
             a = CryptoJS.AES.encrypt(__text, __key, { iv: __iv, mode: __mode, padding: __pad });
             b = _code.value == 'Hex' ? CryptoJS.enc.Hex.stringify(a.ciphertext) : a.toString();
             textOut.value =  b;
             break;
-        case "AESDecode": 
+        case "AESDecode":
             var base64Regex = /^[A-Za-z0-9+/]*={1,2}$/,
                 hexRegex = /^(?:[0-9a-fA-F]{4})*$/;
             if (base64Regex.test(textIn.value)) {

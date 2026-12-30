@@ -1,53 +1,42 @@
+// 同一条遮罩路径支持二次曲线和可调的三次曲线。
 class SmoothCorners {
-    static get inputProperties() {
-        return ['--smooth-level'];
-    }
-    paint(ctx, geom, properties) {
-        const radius = parseInt(properties.get('--smooth-level').toString());
-        const path = new Path2D();
-        path.moveTo(radius, 0);
-        path.lineTo(geom.width - radius, 0);
-        path.quadraticCurveTo(geom.width, 0, geom.width, radius);
-        path.lineTo(geom.width, geom.height - radius);
-        path.quadraticCurveTo(geom.width, geom.height, geom.width - radius, geom.height);
-        path.lineTo(radius, geom.height);
-        path.quadraticCurveTo(0, geom.height, 0, geom.height - radius);
-        path.lineTo(0, radius);
-        path.quadraticCurveTo(0, 0, radius, 0);
-        ctx.fill(path);
-    }
-}
-try {
-    registerPaint('smooth-corners', SmoothCorners);
-} catch (e) {
-    ;
+  static get inputProperties () {
+    return ['--smooth-level']
+  }
+
+  paint (ctx, { width, height }, properties) {
+    const radius = parseInt(properties.get('--smooth-level').toString(), 10)
+    const path = new Path2D()
+    path.moveTo(radius, 0)
+    path.lineTo(width - radius, 0)
+    this.corner(path, width, 0, -radius, radius, properties)
+    path.lineTo(width, height - radius)
+    this.corner(path, width, height, -radius, -radius, properties, true)
+    path.lineTo(radius, height)
+    this.corner(path, 0, height, radius, -radius, properties)
+    path.lineTo(0, radius)
+    this.corner(path, 0, 0, radius, radius, properties, true)
+    ctx.fill(path)
+  }
+
+  corner (path, x, y, dx, dy, properties, vertical) {
+    path.quadraticCurveTo(x, y, vertical ? x + dx : x, vertical ? y : y + dy)
+  }
 }
 
-class SmoothCorners3 {
-    static get inputProperties() {
-        return ['--smooth-level', '--over-level'];
-    }
-    paint(ctx, geom, properties) {
-        const r = parseInt(properties.get('--smooth-level').toString());
-        const o = parseFloat(properties.get('--over-level').toString());
-        const path = new Path2D();
-        const s = 1 - o;
-        var w = geom.width;
-        var h = geom.height;
-        path.moveTo(r, 0);
-        path.lineTo(w - r, 0);
-        path.bezierCurveTo(w-s*r, 0, w, s*r, w, r);
-        path.lineTo(w, h - r);
-        path.bezierCurveTo(w, h-s*r, w-s*r, h, w - r, h);
-        path.lineTo(r, h);
-        path.bezierCurveTo(s*r, h, 0, h-s*r, 0, h - r);
-        path.lineTo(0, r);
-        path.bezierCurveTo(0, s*r, s*r, 0, r, 0);
-        ctx.fill(path);
-    }
+class SmoothCorners3 extends SmoothCorners {
+  static get inputProperties () {
+    return ['--smooth-level', '--over-level']
+  }
+
+  corner (path, x, y, dx, dy, properties, vertical) {
+    const scale = 1 - parseFloat(properties.get('--over-level').toString())
+    const horizontalX = x + scale * dx
+    const verticalY = y + scale * dy
+    if (vertical) path.bezierCurveTo(x, verticalY, horizontalX, y, x + dx, y)
+    else path.bezierCurveTo(horizontalX, y, x, verticalY, x, y + dy)
+  }
 }
-try {
-    registerPaint('smooth-corners-3', SmoothCorners3);
-} catch (e) {
-    ;
-}
+
+registerPaint('smooth-corners', SmoothCorners)
+registerPaint('smooth-corners-3', SmoothCorners3)
