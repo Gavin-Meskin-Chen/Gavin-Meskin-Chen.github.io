@@ -132,11 +132,21 @@ function startAlgolia (query) {
     showLoadingIndicator: true
   })
 
+  // 旧索引仍可能包含 .html。只规范本站的路径，保留查询参数和锚点。
+  const hitLink = data => {
+    const link = data.permalink || (GLOBAL_CONFIG.root + data.path)
+    const { cleanUrlOrigin } = GLOBAL_CONFIG.algolia
+    if (!cleanUrlOrigin) return link
+    const url = new URL(link, cleanUrlOrigin)
+    if (url.origin !== cleanUrlOrigin) return link
+    return url.pathname.replace(/\.html$/, '') + url.search + url.hash
+  }
+
   const hits = instantsearch.widgets.hits({
     container: '#algolia-hits',
     templates: {
       item(data) {
-        const link = data.permalink ? data.permalink : (GLOBAL_CONFIG.root + data.path)
+        const link = hitLink(data)
         const result = data._highlightResult
         const content = result.contentStripTruncate
                         ? cutContent(result.contentStripTruncate.value)

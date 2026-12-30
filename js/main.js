@@ -73,10 +73,11 @@ window.ctrl = {
   async updateArticleLike (send) {
     const button = document.querySelector('.post-reward .like-button')
     const prefix = GLOBAL_CONFIG.root + 'post/'
-    if (!button || !location.pathname.startsWith(prefix)) return
+    const path = GLOBAL_CONFIG_SITE.pageKey || location.pathname
+    if (!button || !path.startsWith(prefix)) return
     if (send && button.classList.contains('loading')) return
-    // 兼容点赞接口已有的记录，沿用路径前八个字符作为标识。
-    const id = location.pathname.slice(prefix.length, prefix.length + 8)
+    // 旧记录取文件名的前八个字符，七位编号还包含后缀前的点。
+    const id = path.slice(prefix.length, prefix.length + 8)
     const url = 'https://apis.cancin.cn/likecount?mode=' + (send ? 'add' : 'get') + '&id=' + id
     if (send) button.classList.add('loading')
     try {

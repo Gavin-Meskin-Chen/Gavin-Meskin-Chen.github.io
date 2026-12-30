@@ -22,7 +22,7 @@
         {
           "type": "query",
           "key": "v",
-          "value": "9d9f4dbb0c241cd1"
+          "value": "1c0bd66f88bae3bd"
         }
       ],
       "headers": [
@@ -214,7 +214,7 @@
         {
           "type": "query",
           "key": "v",
-          "value": "e0fa9a5938b3f70c"
+          "value": "631d728407e2bf5e"
         }
       ],
       "headers": [
@@ -278,7 +278,7 @@
         {
           "type": "query",
           "key": "v",
-          "value": "712b84abe9affccf"
+          "value": "180d079f92eec8e0"
         }
       ],
       "headers": [
@@ -368,5 +368,6 @@
         }
       ]
     }
-  ]
+  ],
+  "cleanUrls": true
 }
