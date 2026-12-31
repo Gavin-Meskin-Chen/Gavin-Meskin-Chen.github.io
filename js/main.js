@@ -215,10 +215,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // 初始化header
-  const initAdjust = () => {
+  // 只在首次加载或旧模板替换了导航节点时初始化。
+  const initNav = () => {
+    if ($nav?.isConnected) return
     adjustMenu(true)
     $nav.classList.add('show')
+    document.getElementById('toggle-menu').addEventListener('click', sidebarFn.open)
   }
 
   // sidebar menus
@@ -1000,7 +1002,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   window.refreshFn = function () {
-    initAdjust()
+    if (mobileSidebarOpen) sidebarFn.close()
+    initNav()
 
     if (GLOBAL_CONFIG_SITE.isPost) {
       GLOBAL_CONFIG.noticeOutdate !== undefined && addPostOutdateNotice()
@@ -1027,7 +1030,6 @@ document.addEventListener('DOMContentLoaded', function () {
     tabsFn.clickFnOfTabs()
     tabsFn.backToTop()
     switchComments()
-    document.getElementById('toggle-menu').addEventListener('click', () => { sidebarFn.open() })
     refreshPageControls()
   }
 
