@@ -36,8 +36,13 @@ Object.assign(ctrl, {
     const month = now.getMonth()
     const day = now.getDate()
     const weekday = now.getDay()
+    const mondayBased = weekday || 7
     const days = new Date(year, month + 1, 0).getDate()
-    const elapsed = (now - new Date(year, 0, 1)) / 86400000
+    // 用当地年月日计算日序，避免时刻和夏令时影响天数。
+    const dayMs = 86400000
+    const today = Date.UTC(year, month, day)
+    const yearStart = Date.UTC(year, 0, 1)
+    const dayOfYear = (today - yearStart) / dayMs + 1
     const lunar = typeof chineseLunar !== 'undefined' && chineseLunar.solarToLunar(new Date(year, month, day))
     const lunarDay = lunar && chineseLunar.format(lunar, 'd')
 
@@ -67,11 +72,12 @@ Object.assign(ctrl, {
       const monthGrid = calendar.querySelector('#calendar-main')
       monthGrid.replaceChildren(monthGrid.querySelector('.calendar-rh'), grid)
 
-      // 沿用原卡片的周数和天数口径。
-      const wholeDays = Math.floor(elapsed)
-      const week = Math.ceil(wholeDays / 7) + (weekday < wholeDays % 7 ? 1 : 0)
+      // ISO 8601 按本周四确定所属年份，该年的第一个周四在第 1 周。
+      const thursday = new Date(today + (4 - mondayBased) * dayMs)
+      const isoYearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+      const week = Math.floor((thursday - isoYearStart) / (7 * dayMs)) + 1
       calendar.querySelector('#calendar-week').textContent = '第' + week + '周\u00a0周' + '日一二三四五六'[weekday]
-      calendar.querySelector('#calendar-solar').textContent = year + '年' + (month + 1) + '月\u00a0第' + elapsed.toFixed(0) + '天'
+      calendar.querySelector('#calendar-solar').textContent = year + '年' + (month + 1) + '月\u00a0第' + dayOfYear + '天'
 
       if (lunar) {
         const zodiac = chineseLunar.format(lunar, 'A')
@@ -80,7 +86,7 @@ Object.assign(ctrl, {
         const festival = chineseLunar.lunarToSolar(lunar.year + 1, 1, 1)
         if (schedule) {
           schedule.querySelector('#schedule-title').textContent = '距离春节'
-          schedule.querySelector('#schedule-days').textContent = Math.ceil((festival - now) / 86400000)
+          schedule.querySelector('#schedule-days').textContent = Math.ceil((festival - now) / dayMs)
           schedule.querySelector('#schedule-date').textContent = festival.toLocaleDateString('sv-SE')
         }
       }
@@ -88,15 +94,17 @@ Object.assign(ctrl, {
 
     if (schedule) {
       const part = now.getHours() / 24
-      const mondayBased = weekday || 7
+      const yearDays = (Date.UTC(year + 1, 0, 1) - yearStart) / dayMs
+      const elapsed = dayOfYear - 1 + part
       const progress = (name, row, value, fraction, remaining) => {
         schedule.querySelector('#pBar_' + name).value = value
         schedule.querySelector('#p_span_' + name).textContent = (fraction * 100).toFixed(2) + '%'
         const line = schedule.querySelector('.schedule-r' + row + ' .schedule-d1 .aside-span2')
         line.innerHTML = '还剩<a> ' + remaining + ' </a>天'
       }
+      schedule.querySelector('#pBar_year').max = yearDays
       schedule.querySelector('#pBar_month').max = days
-      progress('year', 0, elapsed, (elapsed - 1 + part) / 365, (365 - elapsed).toFixed(0))
+      progress('year', 0, elapsed, elapsed / yearDays, yearDays - dayOfYear)
       progress('month', 1, day, (day - 1 + part) / days, days - day)
       progress('week', 2, mondayBased - 1 + part, (mondayBased - 1 + part) / 7, 7 - mondayBased)
     }
