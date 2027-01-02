@@ -1,22 +1,6 @@
 {
   "headers": [
     {
-      "source": "/css/hbe.style.css",
-      "has": [
-        {
-          "type": "query",
-          "key": "v",
-          "value": "b1e4240b9476f0f8"
-        }
-      ],
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
       "source": "/css/index.css",
       "has": [
         {
@@ -343,22 +327,6 @@
           "type": "query",
           "key": "v",
           "value": "01df2044ec5a637f"
-        }
-      ],
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/lib/hbe.js",
-      "has": [
-        {
-          "type": "query",
-          "key": "v",
-          "value": "7cbcdcdd288bcd81"
         }
       ],
       "headers": [
